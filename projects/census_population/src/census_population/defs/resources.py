@@ -1,0 +1,44 @@
+import dagster as dg
+import polars as pl
+from adbc_driver_postgresql import dbapi
+
+class PostgresResource(dg.ConfigurableResource):
+    """Writes Polars DataFrames to Postgres using the ADBC engine."""
+
+    host: str
+    port: str
+    user: str
+    password: str
+    database: str
+
+    @property
+    def connection_uri(self) -> str:
+        return (
+            f"postgresql://{self.user}:{self.password}"
+            f"@{self.host}:{self.port}/{self.database}"
+        )
+
+    def read_query(self, query: str) -> pl.DataFrame:
+        return pl.read_database_uri(
+            query=query,
+            uri=self.connection_uri,
+            engine="adbc",
+        )
+
+    def execute(self, statement: str, parameters: tuple | None = None) -> None:
+        with dbapi.connect(self.connection_uri) as conn:
+            with conn.cursor() as cur:
+                cur.execute(statement, parameters)
+            conn.commit()
+
+    def write_table(self, df: pl.DataFrame, table_name: str) -> None:
+        df.write_database(
+            table_name=table_name,
+            connection=self.connection_uri,
+            engine="adbc",
+            if_table_exists="replace",
+        )
+
+    def row_count(self, table_name: str) -> int:
+        df: pl.DataFrame = self.read_query(f"SELECT COUNT(*) AS n FROM {table_name}")
+        return int(df.item())

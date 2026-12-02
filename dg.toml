@@ -1,0 +1,9 @@
+directory_type = "workspace"
+
+[workspace]
+
+[[workspace.projects]]
+path = "projects\\bls_unemployment"
+
+[[workspace.projects]]
+path = "projects\\census_population"
