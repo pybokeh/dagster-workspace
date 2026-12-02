@@ -3,8 +3,7 @@ from typing import Final
 from zoneinfo import ZoneInfo
 
 import dagster as dg
-
-from .jobs import bls_laus_job
+from .jobs import bls_laus_raw_job
 
 SCHEDULE_TIMEZONE: Final[str] = "America/New_York"
 LAST_DAY_OF_FIRST_WEEK: Final[int] = 7
@@ -16,7 +15,7 @@ LAST_DAY_OF_FIRST_WEEK: Final[int] = 7
 # (a Friday falling on day 1-7 of the month is always the first Friday).
 # Optional: enable in the UI (default status is STOPPED).
 @dg.schedule(
-    job=bls_laus_job,
+    job=bls_laus_raw_job,
     cron_schedule="0 6 * * 5",
     execution_timezone=SCHEDULE_TIMEZONE,
     default_status=dg.DefaultScheduleStatus.STOPPED,
@@ -24,6 +23,10 @@ LAST_DAY_OF_FIRST_WEEK: Final[int] = 7
 def bls_laus_schedule(
     context: dg.ScheduleEvaluationContext,
 ) -> dg.RunRequest | dg.SkipReason:
+    """
+    First Friday of the month, but CRON doesn't support this.  So schedule is actually every Fridays,
+    but skips Fridays after the first Friday using dagster's SkipReason().
+    """
     tz: ZoneInfo = ZoneInfo(SCHEDULE_TIMEZONE)
     scheduled_time: datetime = (
         context.scheduled_execution_time.astimezone(tz)
