@@ -1,10 +1,10 @@
 [project]
 name = "bls_unemployment"
-requires-python = ">=3.11,<3.15"
+requires-python = ">=3.11,<3.16"
 version = "0.1.0"
 dependencies = [
     "adbc-driver-postgresql>=1.13.0",
-    "dagster==1.13.31",
+    "dagster==1.13.32",
     "dagster-postgres>=0.29.31",
     "polars>=2.1.0",
     "pyarrow>=26.0.1",
